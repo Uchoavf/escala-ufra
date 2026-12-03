@@ -294,7 +294,15 @@ Fonte: PROGEP/UFRA (progep.ufra.edu.br, artigo id=1401). O recesso tem dois per�
 | Natal | 21 a 25/12/2026 | 21–23/12 "Recesso UFRA — Natal"; 24/12 Véspera de Natal (facultativo); 25/12 Natal |
 | Ano Novo | 28/12/2026 a 01/01/2027 | 28–30/12 "Recesso UFRA — Ano Novo"; 31/12 Véspera de Ano Novo (facultativo); 01/01 Confraternização Universal |
 
-Os dias de recesso ficam bloqueados para preenchimento. Quem estiver na escala de revezamento pode liberar o dia pelo botão **Não é feriado** no quadro "Feriados do mês".
+**Escolha do período:** cada servidor fica de recesso em **um** dos dois períodos. No quadro "Feriados do mês" de dezembro há o seletor **🏖️ Meu período de recesso** com as opções *Natal*, *Ano Novo* e *Não definido*:
+
+- **Natal** — 21 a 23/12 ficam como recesso; 28 a 30/12 ficam liberados para preenchimento.
+- **Ano Novo** — 28 a 30/12 ficam como recesso; 21 a 23/12 ficam liberados para preenchimento.
+- **Não definido** (padrão) — os dois períodos ficam marcados até o servidor escolher.
+
+A escolha fica salva no navegador (por ano) e vai junto no JSON do 💾 Salvar/Abrir (campo `recessoEscolha`). Feriados e pontos facultativos (24, 25 e 31/12 e 01/01) não mudam com a escolha. Para liberar algum outro dia pontual, use o botão **Não é feriado**.
+
+No código, cada período de recesso em `CALENDARIO_UFRA_EXTRAS` leva o campo `recesso: "natal"` ou `recesso: "anonovo"`.
 
 ---
 
