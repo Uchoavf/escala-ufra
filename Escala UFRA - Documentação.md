@@ -285,6 +285,19 @@ ATALHOS DE TECLADO          ← Ctrl+G/E/S/O/L
 
 ---
 
+## Calendário UFRA 2026 — Recesso de fim de ano
+
+Fonte: PROGEP/UFRA (progep.ufra.edu.br, artigo id=1401). O recesso tem dois períodos, e as unidades organizam revezamento das equipes para manter os serviços essenciais e o atendimento ao público:
+
+| Período | Datas | Como aparece no app |
+|---|---|---|
+| Natal | 21 a 25/12/2026 | 21–23/12 "Recesso UFRA — Natal"; 24/12 Véspera de Natal (facultativo); 25/12 Natal |
+| Ano Novo | 28/12/2026 a 01/01/2027 | 28–30/12 "Recesso UFRA — Ano Novo"; 31/12 Véspera de Ano Novo (facultativo); 01/01 Confraternização Universal |
+
+Os dias de recesso ficam bloqueados para preenchimento. Quem estiver na escala de revezamento pode liberar o dia pelo botão **Não é feriado** no quadro "Feriados do mês".
+
+---
+
 ## Tecnologias
 
 - HTML5
