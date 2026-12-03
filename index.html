@@ -440,6 +440,30 @@
     }
     .feriados-rodape small { color: #8d6e63; }
 
+    .recesso-escolha {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 14px;
+      margin: 0 0 14px 0;
+      padding: 10px 12px;
+      background: #e3f2fd;
+      border: 1px solid #90caf9;
+      border-radius: 8px;
+      color: #0d47a1;
+      font-size: 14px;
+    }
+    .recesso-escolha small { flex-basis: 100%; text-align: center; color: #1565c0; }
+    .recesso-opcao {
+      cursor: pointer;
+      padding: 3px 10px;
+      border-radius: 14px;
+      border: 1px solid #90caf9;
+      background: #fff;
+    }
+    .recesso-opcao.ativa { background: #1976d2; color: #fff; border-color: #1976d2; }
+
     .sem-feriados {
       text-align: center;
       color: #4caf50;
@@ -841,8 +865,10 @@
       //   24/12 e 31/12 (pontos facultativos), 25/12 (Natal) e 01/01
       //   (Confraternização) já estão no calendário, por isso não são
       //   repetidos aqui (evita item duplicado no quadro "Feriados do mês").
-      { inicio: 21, fim: 23, mes: 11, desc: "Recesso UFRA — Natal (21 a 25/12)" },
-      { inicio: 28, fim: 30, mes: 11, desc: "Recesso UFRA — Ano Novo (28/12 a 01/01)" },
+      //   Cada servidor escolhe UM dos períodos (campo `recesso`), no quadro
+      //   "Feriados do mês" de dezembro. Sem escolha, os dois ficam marcados.
+      { inicio: 21, fim: 23, mes: 11, desc: "Recesso UFRA — Natal (21 a 25/12)", recesso: "natal" },
+      { inicio: 28, fim: 30, mes: 11, desc: "Recesso UFRA — Ano Novo (28/12 a 01/01)", recesso: "anonovo" },
       // Exemplo de possíveis datas específicas da UFRA:
       // { dia: 28, mes: 9, desc: "Aniversário UFRA (Ponto Facultativo)", facultativo: true },
     ]
@@ -951,7 +977,10 @@
 
     // 5. Datas específicas da UFRA para este ano (se houver)
     if (CALENDARIO_UFRA_EXTRAS[ano]) {
+      const escolhaRecesso = obterEscolhaRecesso(ano);
       CALENDARIO_UFRA_EXTRAS[ano].forEach(f => {
+        // Recesso por período: só entra o período escolhido pelo servidor
+        if (f.recesso && escolhaRecesso && f.recesso !== escolhaRecesso) return;
         if (f.inicio !== undefined && f.fim !== undefined) {
           // Intervalo de dias (ex.: recesso administrativo) — expande em um item por dia
           for (let d = f.inicio; d <= f.fim; d++) {
@@ -1029,6 +1058,47 @@
     _ajustesCache = null;
     salvarDados();
     gerarTabela();
+  }
+
+  // ===================== ESCOLHA DO PERÍODO DE RECESSO =====================
+  //  Guardada em storage.recessoEscolha[ano] = 'natal' | 'anonovo'
+  //  (sem valor = os dois períodos ficam marcados até o servidor escolher)
+
+  const PERIODOS_RECESSO = {
+    natal:   'Natal (21 a 25/12)',
+    anonovo: 'Ano Novo (28/12 a 01/01)'
+  };
+
+  let _recessoCache = null;
+
+  function obterEscolhaRecesso(ano) {
+    if (_recessoCache === null) {
+      try {
+        const st = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        _recessoCache = st.recessoEscolha || {};
+      } catch (e) { _recessoCache = {}; }
+    }
+    const v = _recessoCache[ano];
+    return PERIODOS_RECESSO[v] ? v : '';
+  }
+
+  function anoTemRecessoPorPeriodo(ano) {
+    return (CALENDARIO_UFRA_EXTRAS[ano] || []).some(f => f.recesso);
+  }
+
+  function escolherRecesso(valor) {
+    const ano = parseInt(selAno.value);
+    const storage = carregarStorage();
+    storage.recessoEscolha = storage.recessoEscolha || {};
+    if (PERIODOS_RECESSO[valor]) storage.recessoEscolha[ano] = valor;
+    else delete storage.recessoEscolha[ano];
+    salvarStorage(storage);
+    _recessoCache = null;
+    salvarDados();
+    gerarTabela();
+    mostrarToast(PERIODOS_RECESSO[valor]
+      ? `🏖️ Recesso escolhido: ${PERIODOS_RECESSO[valor]}. Os dias do outro período ficaram liberados.`
+      : '🏖️ Período de recesso não definido: os dois períodos ficam marcados.', 'success');
   }
 
   function lerDataDoMes(texto, ano) {
@@ -1531,8 +1601,25 @@
         </div>`);
     });
 
+    let blocoRecesso = '';
+    if (mes === 11 && anoTemRecessoPorPeriodo(ano)) {
+      const escolha = obterEscolhaRecesso(ano);
+      const opc = (v, txt) => `<label class="recesso-opcao${escolha === v ? ' ativa' : ''}">
+          <input type="radio" name="recessoEscolha" value="${v}" ${escolha === v ? 'checked' : ''} onchange="escolherRecesso(this.value)"> ${txt}</label>`;
+      blocoRecesso = `<div class="recesso-escolha">
+          <strong>🏖️ Meu período de recesso:</strong>
+          ${opc('natal', '🎄 ' + PERIODOS_RECESSO.natal)}
+          ${opc('anonovo', '🎆 ' + PERIODOS_RECESSO.anonovo)}
+          ${opc('', 'Não definido')}
+          <small>${escolha
+            ? 'Os dias de recesso do outro período ficam liberados para o revezamento.'
+            : 'Escolha o período em que você ficará de recesso. Até lá, os dois períodos ficam marcados.'}</small>
+        </div>`;
+    }
+
     feriadosDiv.innerHTML = `
       <h3>${itens.length ? '🎉 Feriados de' : '📅'} ${meses[mes]} ${ano}</h3>
+      ${blocoRecesso}
       ${itens.length ? `<div class="feriados-lista">${itens.join('')}</div>` : '<p class="sem-feriados">✅ Nenhum feriado neste mês</p>'}
       <div class="feriados-rodape">
         <button type="button" class="feriado-btn" onclick="adicionarFeriadoManual()" title="Marcar uma data como feriado ou ponto facultativo">＋ Adicionar feriado / ponto facultativo</button>
@@ -1834,6 +1921,7 @@
       codUnidade: document.getElementById('codUnidade').value,
       linhas: [],
       feriadosAjustes: obterAjustesFeriados(ano),
+      recessoEscolha: obterEscolhaRecesso(ano),
       dataExportacao: new Date().toISOString()
     };
 
@@ -1942,8 +2030,14 @@
               .map(f => ({ dia: f.dia, mes: f.mes, desc: String(f.desc || 'Feriado'), facultativo: !!f.facultativo }))
           };
         }
+        if (dados.recessoEscolha !== undefined) {
+          storage.recessoEscolha = storage.recessoEscolha || {};
+          if (PERIODOS_RECESSO[dados.recessoEscolha]) storage.recessoEscolha[parseInt(dados.ano)] = dados.recessoEscolha;
+          else delete storage.recessoEscolha[parseInt(dados.ano)];
+        }
         salvarStorage(storage);
         _ajustesCache = null;
+        _recessoCache = null;
         gerarTabela();
 
         mostrarToast('✅ Planilha carregada com sucesso!', 'success');
