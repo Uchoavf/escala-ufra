@@ -833,14 +833,24 @@
       { dia: 20, mes: 3, desc: "Ponto Facultativo (Portaria MGI)", facultativo: true },
       // Dia do Servidor Público transferido de 28/10 para 30/10 (ver FERIADOS_REMOVIDOS)
       { dia: 30, mes: 9, desc: "Dia do Servidor Público (transferido de 28/10)", facultativo: true },
+      // Recesso de fim de ano UFRA 2026/2027 — fonte: PROGEP/UFRA
+      //   (progep.ufra.edu.br, artigo id=1401). Dividido em dois períodos;
+      //   as unidades organizam revezamento para manter os serviços essenciais.
+      //   • Natal:    21 a 25/12/2026
+      //   • Ano Novo: 28/12/2026 a 01/01/2027
+      //   24/12 e 31/12 (pontos facultativos), 25/12 (Natal) e 01/01
+      //   (Confraternização) já estão no calendário, por isso não são
+      //   repetidos aqui (evita item duplicado no quadro "Feriados do mês").
+      { inicio: 21, fim: 23, mes: 11, desc: "Recesso UFRA — Natal (21 a 25/12)" },
+      { inicio: 28, fim: 30, mes: 11, desc: "Recesso UFRA — Ano Novo (28/12 a 01/01)" },
       // Exemplo de possíveis datas específicas da UFRA:
       // { dia: 28, mes: 9, desc: "Aniversário UFRA (Ponto Facultativo)", facultativo: true },
-      // { inicio: 2, fim: 31, mes: 11, desc: "Recesso Administrativo UFRA" }
     ]
     // --- PRÓXIMO ANO: 2027 ---
     // 2027: [
     //   { dia: X, mes: Y, desc: "...", facultativo: true }
     // ]
+    //  (01/01/2027 — fim do recesso de Ano Novo — já é feriado nacional.)
   };
 
   // ---------------------------------------------------------------
